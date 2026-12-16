@@ -42,3 +42,33 @@ Pedido do usuário (3 itens): **(1)** botão de compartilhamento nos produtos da
 ### Pendência desta fatia
 
 - Nenhuma do pedido. Opcional (pré-existente): adicionar `<link rel="icon">` em `sucesso.html` para eliminar o 404 inofensivo de `/favicon.ico`.
+
+## Lote 9 (16/12, 15:20) — busca de endereço no checkout (sem chave de API)
+
+Pedido do usuário: ler as docs do **Google Place Autocomplete Data** e **Address Validation** e ver se dava para aplicar no cadastro do cliente onde ele informa o endereço de entrega; se possível, implementar.
+
+### Viabilidade (antes de escrever código)
+
+- Li as duas páginas. **Tecnicamente é possível**, mas as duas APIs exigem **chave do Google Maps JavaScript + projeto Google Cloud com fatura ativa** (Places API e Address Validation habilitadas). Num site estático no GitHub Pages a chave fica no bundle, e a loja é 100% fictícia — além disso, o usuário está na EEA, onde valem os termos específicos do Google Maps desde 08/07/2025. Perguntado, o usuário escolheu **alternativa gratuita sem chave**, só no **checkout da frente de loja**.
+- Li também a **política do Nominatim** (https://operations.osmfoundation.org/policies/nominatim/) e a referência da API de busca. A política **proíbe explicitamente autocomplete no cliente**: *"Auto-complete search — This is not yet supported by Nominatim and you must not implement such a service on the client side using the API."* O que ela permite é busca **disparada diretamente pelo usuário**, com **no máximo 1 requisição/segundo**, **atribuição visível** e **cache**. Perguntado de novo, o usuário escolheu o **botão "Buscar endereço"**.
+- **Não há equivalente gratuito ao Address Validation**: o botão só faz consulta de endereço; a validação/correção de componentes continua manual, com conferência do cliente.
+
+### O que mudou
+
+- `index.html`: no checkout do carrinho, após o par Eircode/Endereço, novo bloco `#addressLookup` com o botão `#addressLookupBtn` (`data-i18n`), dica `#addressLookupHint`, lista `#addressResults` e atribuição `#addressAttrib` (link para `https://www.openstreetmap.org/copyright`, ODbL). Tudo oculto até a consulta.
+- `assets/app.js`: `lookupAddress()` (consulta ao endpoint `https://nominatim.openstreetmap.org/search` com `format=jsonv2`, `q`, `addressdetails=1`, `limit=3`, `accept-language=en`, `countrycodes=ie`, `layer=address`), `fillAddress()` (preenche `custAddress` e `custEircode` com o `postcode` do resultado), `addressHint()` e `clearAddressResults()`. **Respeito à política**: só consulta no clique (nunca ao digitar), **throttle de 1s entre requisições**, cache em memória por consulta, `AbortController` para cancelar a anterior, e atribuição exibida junto com os resultados. Erros de rede caem na dica "digite manualmente", sem quebrar o checkout. `applyLanguage()` limpa resultados/dica e o `bind()` liga o botão e a escolha de um resultado.
+- `assets/store.js`: 8 chaves i18n em pt-BR e en-IE (`addressLookupBtn/Empty/Busy/Wait/None/Error/Found/Filled`).
+- `assets/styles.css`: `.address-lookup`, `.address-results`, `.address-result` (hover/focus verde) e `.address-attrib` discreta. Sem animações novas (nada a fazer com `prefers-reduced-motion`).
+- Backups em `_backups/*_2026-12-16_15-20.bak.*`.
+
+### Verificação no navegador (Chrome headless/CDP, consulta real ao Nominatim)
+
+- **Suíte `address-test.cjs`: 12/12** — botão presente com rótulo pt-BR; resultados e atribuição ocultos no início; endereço curto recusado com dica; consulta real a "Grafton Street, Dublin" retornou **3 resultados**; atribuição OpenStreetMap visível; dica de escolha e botão reabilitado; selecionar um resultado preencheu endereço (`Grafton Street, Dublin, D02 F798`) e Eircode (`D02 F798`); resultados/atribuição fecham após a escolha; **limite de 1 requisição/segundo** aplicado; i18n EN ("Look up address"); **0 erros de console**.
+- CORS confirmado (`Access-Control-Allow-Origin: *`) e endpoint HTTP 200. Print `address-desktop.png` conferido: botão, três opções e atribuição legíveis dentro do drawer.
+- **Sem regressão** (estado `sbm_*` limpo entre suítes via `clear-state.cjs`): fontes 17/17, vitrine 25/25, PDV 30/30, lote 2 22/22, lote 4 43/43, lote 5 22/22, sino 18/18, lote 8 29/29 — **206/206** — e smoke 4/4 (só o `/favicon.ico` pré-existente em `sucesso.html`).
+- `node --check` 2/2; CSS 825/825 chaves; FFFD=0 nos 4 arquivos alterados.
+
+### Limites e pendências
+
+- Isto **não é validação de endereço**: o cliente precisa conferir o que foi preenchido. A validação do Google continua disponível apenas com chave e fatura.
+- O serviço é o **Nominatim público da OSMF**: a política pode mudar sem aviso e o limite de 1 req/s é por aplicação. Para volume maior, o próprio documento recomenda hospedar uma instância própria ou usar provedor comercial.

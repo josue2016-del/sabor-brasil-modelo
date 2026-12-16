@@ -252,6 +252,12 @@
               <input id="custAddress" type="text" placeholder="Rua Modelo, 12" autocomplete="street-address" aria-required="true">
             </div>
           </div>
+          <div class="address-lookup" id="addressLookup">
+            <button class="btn btn-outline btn-sm" type="button" id="addressLookupBtn" data-i18n="addressLookupBtn">Buscar endereço</button>
+            <p class="hint" id="addressLookupHint" hidden></p>
+            <div class="address-results" id="addressResults" role="listbox" aria-label="Resultados de endereço" hidden></div>
+            <p class="address-attrib" id="addressAttrib" hidden>Dados © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL)</p>
+          </div>
           <p class="hint" id="customerHint" hidden></p>
 
           <div>

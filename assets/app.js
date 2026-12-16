@@ -1268,6 +1268,8 @@
     renderCategoryTiles();
     refresh();
     renderSocial();
+    clearAddressResults();
+    addressHint('');
     setMode(mode);
     prefillCustomer();
     if ($('accountModal').open) renderAccount();
@@ -1416,6 +1418,16 @@
       if (event.target.closest('#deliveryCta')) toggleCart(true);
     });
 
+    if ($('addressLookupBtn')) {
+      $('addressLookupBtn').addEventListener('click', function () { lookupAddress(); });
+      $('addressResults').addEventListener('click', function (event) {
+        const choice = event.target.closest('[data-address-index]');
+        if (!choice) return;
+        const row = addressRows[Number(choice.dataset.addressIndex)];
+        if (row) fillAddress(row);
+      });
+    }
+
     $('productsGrid').addEventListener('click', function (event) {
       const add = event.target.closest('[data-add]');
       if (add) { addToCart(Number(add.dataset.add)); return; }
@@ -1482,6 +1494,87 @@
       if (mode === 'whatsapp') showWhatsappCheckout();
       else showPayment();
     });
+  }
+
+  /* Endereço: consulta manual ao Nominatim (OpenStreetMap).
+     A política do serviço proíbe autocomplete no cliente: só consulta quando o
+     usuário clica, no máximo 1 requisição/segundo, com cache e atribuição visível. */
+  let addressRows = [];
+  let addressLastRequest = 0;
+  let addressController = null;
+  const addressCache = new Map();
+
+  function addressHint(message, isError) {
+    const el = $('addressLookupHint');
+    if (!el) return;
+    if (!message) { el.hidden = true; el.textContent = ''; el.classList.remove('is-error'); return; }
+    el.hidden = false;
+    el.textContent = message;
+    el.classList.toggle('is-error', !!isError);
+  }
+
+  function clearAddressResults() {
+    const box = $('addressResults');
+    if (box) { box.hidden = true; box.innerHTML = ''; }
+    const attrib = $('addressAttrib');
+    if (attrib) attrib.hidden = true;
+    addressRows = [];
+  }
+
+  function fillAddress(row) {
+    const a = row.address || {};
+    const short = [a.house_number, a.road, a.suburb || a.neighbourhood, a.city || a.town || a.village, a.postcode].filter(Boolean).join(', ');
+    const input = $('custAddress');
+    if (input) input.value = short || row.display_name;
+    if (a.postcode && $('custEircode')) $('custEircode').value = String(a.postcode).toUpperCase();
+    addressHint(t('addressLookupFilled'), false);
+    clearAddressResults();
+  }
+
+  async function lookupAddress() {
+    const btn = $('addressLookupBtn');
+    const input = $('custAddress');
+    if (!btn || !input) return;
+    const raw = input.value.trim();
+    if (raw.length < 3) { clearAddressResults(); addressHint(t('addressLookupEmpty'), true); return; }
+    const now = Date.now();
+    if (now - addressLastRequest < 1000) { addressHint(t('addressLookupWait'), true); return; }
+    addressLastRequest = now;
+    const key = raw.toLowerCase().replace(/\s+/g, ' ');
+    if (addressController) addressController.abort();
+    addressController = new AbortController();
+    btn.disabled = true;
+    clearAddressResults();
+    addressHint(t('addressLookupBusy'), false);
+    try {
+      let rows = addressCache.get(key);
+      if (!rows) {
+        const params = new URLSearchParams({
+          format: 'jsonv2', q: raw, addressdetails: '1', limit: '3',
+          'accept-language': 'en', countrycodes: 'ie', layer: 'address'
+        });
+        const response = await fetch('https://nominatim.openstreetmap.org/search?' + params.toString(), { signal: addressController.signal });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        rows = await response.json();
+        rows = Array.isArray(rows) ? rows : [];
+        addressCache.set(key, rows);
+      }
+      if (!rows.length) { addressHint(t('addressLookupNone'), false); return; }
+      addressRows = rows;
+      const box = $('addressResults');
+      box.innerHTML = rows.map(function (row, i) {
+        return '<button type="button" class="address-result" data-address-index="' + i + '">' + esc(row.display_name) + '</button>';
+      }).join('');
+      box.hidden = false;
+      const attrib = $('addressAttrib');
+      if (attrib) attrib.hidden = false;
+      addressHint(t('addressLookupFound'), false);
+    } catch (error) {
+      if (!error || error.name !== 'AbortError') addressHint(t('addressLookupError'), true);
+    } finally {
+      btn.disabled = false;
+      addressController = null;
+    }
   }
 
   /* Rodapé: ícones sociais só aparecem se o painel tiver as URLs preenchidas. */
