@@ -65,6 +65,15 @@ const SB = (function () {
       footerAdmin: 'Painel demo',
       footerConfirm: 'Confirmação demo',
       footerCredit: 'produzido por Miolix Studio',
+      shareLabel: 'Compartilhar',
+      shareWhatsapp: 'Compartilhar no WhatsApp',
+      shareFacebook: 'Compartilhar no Facebook',
+      shareX: 'Compartilhar no X',
+      shareCopy: 'Copiar link do produto',
+      shareCopied: 'Link do produto copiado',
+      shareNative: 'Compartilhar',
+      footerFacebook: 'Facebook da loja',
+      footerInstagram: 'Instagram da loja',
       cartTitle: 'Seu carrinho',
       cartEmpty: 'Seu carrinho está vazio. Escolha alguns produtos brasileiros.',
       cartCountOne: '1 item · demonstração',
@@ -249,6 +258,15 @@ const SB = (function () {
       footerAdmin: 'Demo panel',
       footerConfirm: 'Demo confirmation',
       footerCredit: 'made by Miolix Studio',
+      shareLabel: 'Share',
+      shareWhatsapp: 'Share on WhatsApp',
+      shareFacebook: 'Share on Facebook',
+      shareX: 'Share on X',
+      shareCopy: 'Copy product link',
+      shareCopied: 'Product link copied',
+      shareNative: 'Share',
+      footerFacebook: 'Store Facebook',
+      footerInstagram: 'Store Instagram',
       cartTitle: 'Your cart',
       cartEmpty: 'Your cart is empty. Pick a few Brazilian products.',
       cartCountOne: '1 item · demo',
@@ -624,6 +642,12 @@ const SB = (function () {
       number: '',
       floatEnabled: false,
       floatPulse: true
+    },
+    /* Redes sociais no rodapé da loja. Em branco = ícone oculto.
+       O pop-up da loja continua só com a logo, por decisão do usuário. */
+    social: {
+      facebook: '',
+      instagram: ''
     }
   };
 

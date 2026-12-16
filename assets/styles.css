@@ -314,6 +314,15 @@ ul { margin: 0; padding: 0; list-style: none; }
   margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line);
 }
 .product-price { font: 600 17px/1 var(--font-mono); letter-spacing: -0.03em; white-space: nowrap; flex: none; }
+.product-share { display: flex; align-items: center; gap: 5px; margin-top: 10px; }
+.product-share-label { font-size: 0.6875rem; color: var(--muted); margin-right: auto; }
+.product-share-btn {
+  width: 28px; height: 28px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: 7px; background: transparent; color: var(--ink);
+  text-decoration: none; cursor: pointer; transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+}
+.product-share-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(30, 122, 75, .06); }
+.product-share-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .stepper {
   display: flex; align-items: center; border: 1px solid var(--line);
   border-radius: var(--radius-control); overflow: hidden; height: 38px;
@@ -360,6 +369,15 @@ ul { margin: 0; padding: 0; list-style: none; }
 .footer-inner p { font-size: 0.75rem; color: var(--muted); max-width: 62ch; }
 .footer-links { display: flex; gap: 20px; font-size: 0.8125rem; }
 .footer-links a:hover { color: var(--accent); }
+.footer-social { display: flex; justify-content: center; gap: 12px; margin-top: 18px; }
+.footer-social[hidden], .footer-social a[hidden] { display: none; }
+.footer-social a {
+  width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: 50%; color: var(--ink); text-decoration: none;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+.footer-social a:hover { border-color: var(--accent); color: var(--accent); }
+.footer-social a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .miolix-credit {
   display: flex; flex-direction: column; align-items: center; gap: 8px;
   margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line);
@@ -1357,6 +1375,8 @@ ul { margin: 0; padding: 0; list-style: none; }
   .product-name { font-size: 0.8125rem; min-height: 0; margin-top: 4px; }
   .product-unit { font-size: 0.6875rem; }
   .product-bottom { margin-top: 10px; padding-top: 10px; gap: 6px; }
+  .product-share-btn { width: 34px; height: 34px; }
+  .footer-social a { width: 40px; height: 40px; }
   .product-price { font-size: 15px; }
   .product-bottom .btn-sm { padding: 0 10px; font-size: 0.75rem; }
   .product-bottom .stepper { width: 100%; justify-content: space-between; }
@@ -1529,4 +1549,12 @@ ul { margin: 0; padding: 0; list-style: none; }
     width: auto; padding: 0; box-shadow: none;
   }
   #labelPrint .label-card { border: 1px dashed #999; break-inside: avoid; }
+}
+
+/* Cards de 2 colunas no mobile: a fileira de compartilhar precisa caber
+   dentro do card (~156px de conteúdo). Rótulo sai e os botões encolhem. */
+@media (max-width: 560px) {
+  .product-share { gap: 3px; }
+  .product-share-label { display: none; }
+  .product-share-btn { width: 28px; height: 28px; }
 }

@@ -338,6 +338,12 @@
     }).join('');
   }
 
+  /* URL pública de um produto. Serve de destino dos botões de compartilhar e
+     de link direto (?produto=<id>) — o applySeo() reconhece esse parâmetro. */
+  function productUrl(p) {
+    return location.origin + location.pathname + '?produto=' + encodeURIComponent(String(p.id));
+  }
+
   function renderProducts() {
     const list = products();
     const visible = list.filter(function (p) {
@@ -366,7 +372,7 @@
       const available = inStock(p);
       const line = cart.find(function (item) { return item.id === p.id; });
       const qty = line ? line.qty : 0;
-      return '<article class="product-card">' +
+      return '<article class="product-card" data-product="' + p.id + '">' +
         '<div class="product-media">' +
           productArt(p) +
           (p.badge ? '<span class="product-badge">' + esc(p.badge) + '</span>' : '') +
@@ -384,6 +390,14 @@
                 : '<div class="stepper"><button type="button" data-qty="' + p.id + '" data-delta="-1" aria-label="' + t('decrease') + '">' + icon('minus', 15) + '</button>' +
                   '<span>' + qty + '</span><button type="button" data-qty="' + p.id + '" data-delta="1" aria-label="' + t('increase') + '">' + icon('plus', 15) + '</button></div>')
               : '<button class="btn btn-outline btn-sm" type="button" disabled>' + t('unavailable') + '</button>') +
+          '</div>' +
+          '<div class="product-share">' +
+            '<span class="product-share-label">' + t('shareLabel') + '</span>' +
+            '<a class="product-share-btn" href="https://wa.me/?text=' + encodeURIComponent(p.name + ' — ' + formatEuro(effectivePrice(p)) + ' | ' + productUrl(p)) + '" target="_blank" rel="noopener" aria-label="' + t('shareWhatsapp') + ': ' + esc(p.name) + '" title="' + t('shareWhatsapp') + '">' + icon('message', 15) + '</a>' +
+            '<a class="product-share-btn" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(productUrl(p)) + '" target="_blank" rel="noopener" aria-label="' + t('shareFacebook') + ': ' + esc(p.name) + '" title="' + t('shareFacebook') + '">' + icon('facebook', 15) + '</a>' +
+            '<a class="product-share-btn" href="https://twitter.com/intent/tweet?url=' + encodeURIComponent(productUrl(p)) + '&text=' + encodeURIComponent(p.name) + '" target="_blank" rel="noopener" aria-label="' + t('shareX') + ': ' + esc(p.name) + '" title="' + t('shareX') + '">' + icon('x', 15) + '</a>' +
+            '<button class="product-share-btn" type="button" data-share-copy="' + p.id + '" aria-label="' + t('shareCopy') + ': ' + esc(p.name) + '" title="' + t('shareCopy') + '">' + icon('copy', 15) + '</button>' +
+            (navigator.share ? '<button class="product-share-btn" type="button" data-share-native="' + p.id + '" aria-label="' + t('shareNative') + ': ' + esc(p.name) + '" title="' + t('shareNative') + '">' + icon('share', 15) + '</button>' : '') +
           '</div>' +
         '</div>' +
       '</article>';
@@ -1253,6 +1267,7 @@
     renderTabs();
     renderCategoryTiles();
     refresh();
+    renderSocial();
     setMode(mode);
     prefillCustomer();
     if ($('accountModal').open) renderAccount();
@@ -1405,7 +1420,18 @@
       const add = event.target.closest('[data-add]');
       if (add) { addToCart(Number(add.dataset.add)); return; }
       const qty = event.target.closest('[data-qty]');
-      if (qty) changeQty(Number(qty.dataset.qty), Number(qty.dataset.delta));
+      if (qty) { changeQty(Number(qty.dataset.qty), Number(qty.dataset.delta)); return; }
+      const copy = event.target.closest('[data-share-copy]');
+      if (copy) {
+        const item = products().find(function (p) { return String(p.id) === String(copy.dataset.shareCopy); });
+        if (item) copyText(productUrl(item), t('shareCopied'));
+        return;
+      }
+      const native = event.target.closest('[data-share-native]');
+      if (native && navigator.share) {
+        const item = products().find(function (p) { return String(p.id) === String(native.dataset.shareNative); });
+        if (item) navigator.share({ title: item.name, text: item.name + ' — Sabor Brasil Market', url: productUrl(item) }).catch(function () {});
+      }
     });
 
     $('cartItems').addEventListener('click', function (event) {
@@ -1458,6 +1484,112 @@
     });
   }
 
+  /* Rodapé: ícones sociais só aparecem se o painel tiver as URLs preenchidas. */
+  function renderSocial() {
+    const box = $('footerSocial');
+    if (!box) return;
+    const social = SB.getSettings().social || {};
+    const links = [
+      { id: 'footerFacebook', url: social.facebook, icon: 'facebook', key: 'footerFacebook' },
+      { id: 'footerInstagram', url: social.instagram, icon: 'instagram', key: 'footerInstagram' }
+    ];
+    let shown = false;
+    links.forEach(function (link) {
+      const el = $(link.id);
+      if (!el) return;
+      if (!link.url) {
+        el.hidden = true;
+        el.removeAttribute('href');
+        return;
+      }
+      el.hidden = false;
+      el.href = link.url;
+      const label = t(link.key);
+      el.setAttribute('aria-label', label);
+      el.title = label;
+      if (!el.firstChild) el.innerHTML = icon(link.icon, 16);
+      shown = true;
+    });
+    box.hidden = !shown;
+  }
+
+  /* ---------- SEO: Open Graph, Twitter Cards e JSON-LD ---------- */
+  function setJsonLd(id, data) {
+    const el = $(id);
+    if (el) el.textContent = JSON.stringify(data);
+  }
+
+  function applySeo() {
+    const pageUrl = location.origin + location.pathname;
+    const requested = new URLSearchParams(location.search).get('produto');
+    const product = requested ? products().find(function (p) { return String(p.id) === String(requested); }) : null;
+    const hero = new URL('assets/img/hero-banner.png', pageUrl).href;
+
+    function imageOf(p) {
+      return p.image && !/^data:/i.test(p.image) ? new URL(p.image, pageUrl).href : hero;
+    }
+    function setMeta(id, value) {
+      const el = $(id);
+      if (el && value) el.setAttribute('content', value);
+    }
+
+    if (product) {
+      const url = productUrl(product);
+      const price = effectivePrice(product);
+      const image = imageOf(product);
+      const title = product.name + ' | Sabor Brasil Market';
+      const description = product.name + ' — ' + product.category + ', ' + product.unit + '. Preço demonstrativo: ' + formatEuro(price) + '. Loja modelo: nenhum dado é real.';
+      document.title = title;
+      setMeta('ogType', 'product');
+      setMeta('ogTitle', title);
+      setMeta('ogDescription', description);
+      setMeta('ogUrl', url);
+      setMeta('ogImage', image);
+      setMeta('ogImageAlt', product.name);
+      setMeta('twTitle', title);
+      setMeta('twDescription', description);
+      setMeta('twImage', image);
+      if ($('canonicalUrl')) $('canonicalUrl').setAttribute('href', url);
+      setJsonLd('catalogJsonLd', {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        '@id': url + '#product',
+        name: product.name,
+        image: [image],
+        description: description,
+        sku: 'SB-PROD-' + product.id,
+        brand: { '@type': 'Brand', name: 'Sabor Brasil Market' },
+        offers: {
+          '@type': 'Offer', url: url, priceCurrency: 'EUR', price: price.toFixed(2),
+          availability: inStock(product) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock'
+        }
+      });
+      window.setTimeout(function () {
+        const card = document.querySelector('#productsGrid .product-card[data-product="' + product.id + '"]');
+        if (!card) return;
+        card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        card.classList.add('is-highlighted');
+        window.setTimeout(function () { card.classList.remove('is-highlighted'); }, 1800);
+      }, 350);
+    } else {
+      const items = products().map(function (p) {
+        const url = productUrl(p);
+        return {
+          '@type': 'Product', '@id': url + '#product', name: p.name, image: [imageOf(p)],
+          sku: 'SB-PROD-' + p.id,
+          offers: {
+            '@type': 'Offer', url: url, priceCurrency: 'EUR', price: effectivePrice(p).toFixed(2),
+            availability: inStock(p) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock'
+          }
+        };
+      });
+      setJsonLd('catalogJsonLd', {
+        '@context': 'https://schema.org', '@type': 'ItemList', numberOfItems: items.length,
+        itemListElement: items.map(function (item, i) { return { '@type': 'ListItem', position: i + 1, item: item }; })
+      });
+    }
+  }
+
   function init() {
     SB.setLang(SB.getLang());
     renderChrome();
@@ -1465,6 +1597,8 @@
     renderCategoryTiles();
     bind();
     refresh();
+    applySeo();
+    renderSocial();
     setMode(whatsappEnabled() ? 'whatsapp' : 'payment');
     prefillCustomer();
     updateActiveNav();

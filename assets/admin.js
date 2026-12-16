@@ -949,6 +949,10 @@
     $('waFloatEnabled').checked = !!whatsapp.floatEnabled;
     $('waFloatPulse').checked = whatsapp.floatPulse !== false;
 
+    const social = settings.social || {};
+    $('socialFacebook').value = social.facebook || '';
+    $('socialInstagram').value = social.instagram || '';
+
     renderImagePreview('banner');
     renderImagePreview('popup');
     renderImagePreview('logo');
@@ -1953,6 +1957,29 @@
         $('waNumber').value = number;
         showHint('whatsappHint', 'WhatsApp salvo. Recarregue a loja para ver a alteração.');
         toast('WhatsApp atualizado');
+      });
+    }
+
+    /* redes sociais no rodapé da loja */
+    if ($('socialForm')) {
+      $('socialForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+        function normalizeSocial(value, host) {
+          let v = (value || '').trim();
+          if (!v) return '';
+          if (/^https?:\/\//i.test(v)) return v;
+          if (/^www\./i.test(v)) return 'https://' + v;
+          v = v.replace(/^@/, '').replace(/^\/+/, '');
+          if (v.toLowerCase().indexOf(host) === 0) return 'https://' + v;
+          return 'https://www.' + host + '/' + v;
+        }
+        const facebook = normalizeSocial($('socialFacebook').value, 'facebook.com');
+        const instagram = normalizeSocial($('socialInstagram').value, 'instagram.com');
+        SB.saveSettings({ social: { facebook: facebook, instagram: instagram } });
+        $('socialFacebook').value = facebook;
+        $('socialInstagram').value = instagram;
+        showHint('socialHint', 'Redes sociais salvas. Recarregue a loja para ver os ícones no rodapé.');
+        toast('Redes sociais atualizadas');
       });
     }
 

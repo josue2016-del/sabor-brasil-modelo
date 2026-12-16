@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://josue2016-del.github.io/sabor-brasil-modelo/sitemap.xml

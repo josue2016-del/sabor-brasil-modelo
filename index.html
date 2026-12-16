@@ -7,6 +7,32 @@
   <title>Sabor Brasil Market | Produtos brasileiros na Irlanda</title>
   <meta name="description" content="Modelo demonstrativo de loja virtual para mercados brasileiros na Irlanda. Carrinho, entregas em Dublin e An Post, com checkouts simulados.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+
+  <!-- SEO e compartilhamento. O JS atualiza title/OG/JSON-LD quando a URL vem
+       com ?produto=<id> (ver applySeo() em assets/app.js). -->
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#1E7A4B">
+  <link rel="canonical" id="canonicalUrl" href="https://josue2016-del.github.io/sabor-brasil-modelo/">
+  <meta property="og:type" id="ogType" content="website">
+  <meta property="og:site_name" content="Sabor Brasil Market">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" id="ogTitle" content="Sabor Brasil Market | Produtos brasileiros na Irlanda">
+  <meta property="og:description" id="ogDescription" content="Modelo demonstrativo de loja virtual para mercados brasileiros na Irlanda. Carrinho, entregas em Dublin e An Post, com checkouts simulados.">
+  <meta property="og:url" id="ogUrl" content="https://josue2016-del.github.io/sabor-brasil-modelo/">
+  <meta property="og:image" id="ogImage" content="https://josue2016-del.github.io/sabor-brasil-modelo/assets/img/hero-banner.png">
+  <meta property="og:image:alt" id="ogImageAlt" content="Produtos brasileiros selecionados para entrega na Irlanda">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" id="twTitle" content="Sabor Brasil Market | Produtos brasileiros na Irlanda">
+  <meta name="twitter:description" id="twDescription" content="Modelo demonstrativo de loja virtual para mercados brasileiros na Irlanda. Carrinho, entregas em Dublin e An Post, com checkouts simulados.">
+  <meta name="twitter:image" id="twImage" content="https://josue2016-del.github.io/sabor-brasil-modelo/assets/img/hero-banner.png">
+  <script type="application/ld+json" id="siteJsonLd">
+    {"@context":"https://schema.org","@graph":[
+      {"@type":"Organization","@id":"https://josue2016-del.github.io/sabor-brasil-modelo/#organization","name":"Sabor Brasil Market","description":"Loja demonstrativa de produtos brasileiros na Irlanda (dados fictícios).","url":"https://josue2016-del.github.io/sabor-brasil-modelo/","logo":"https://josue2016-del.github.io/sabor-brasil-modelo/assets/img/favicon.svg","areaServed":{"@type":"Country","name":"Ireland"}},
+      {"@type":"WebSite","@id":"https://josue2016-del.github.io/sabor-brasil-modelo/#website","url":"https://josue2016-del.github.io/sabor-brasil-modelo/","name":"Sabor Brasil Market","inLanguage":"pt-BR","publisher":{"@id":"https://josue2016-del.github.io/sabor-brasil-modelo/#organization"}}
+    ]}
+  </script>
+  <script type="application/ld+json" id="catalogJsonLd"></script>
+
   <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
@@ -144,6 +170,12 @@
         <a href="admin.html" data-i18n="footerAdmin">Painel demo</a>
         <a href="sucesso.html" data-i18n="footerConfirm">Confirmação demo</a>
       </nav>
+    </div>
+    <div class="container footer-social-wrap">
+      <div class="footer-social" id="footerSocial" hidden>
+        <a id="footerFacebook" href="#" target="_blank" rel="noopener" aria-label="Facebook" hidden></a>
+        <a id="footerInstagram" href="#" target="_blank" rel="noopener" aria-label="Instagram" hidden></a>
+      </div>
     </div>
     <div class="container">
       <a class="miolix-credit" href="https://josue2016-del.github.io/miolix-studio/" target="_blank" rel="noopener" aria-label="Produzido por Miolix Studio">
