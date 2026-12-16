@@ -1,0 +1,9 @@
+# Fotos reais em uso (formato .jpg) — 9 produtos:
+# picanha.jpg, linguica.jpg, feijao.jpg, farofa.jpg, arroz.jpg,
+# paoDeQueijo.jpg, queijoCoalho.jpg, coxinha.jpg, ervaMate.jpg
+#
+# Ainda em SVG: guarana, requeijao, leiteCondensado e hero (assets/art.js).
+# Para adicionar outra foto, salve assets/img/<chave>.jpg, onde <chave>
+# é o campo "art" de PRODUCTS em assets/config.js. Se o arquivo não
+# existir, o onerror do <img> aplica o SVG automaticamente.
+# Créditos e licenças: relatorio/creditos-imagens.md

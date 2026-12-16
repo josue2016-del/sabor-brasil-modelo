@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="text-scale" content="scale">
+  <title>Painel demonstrativo | Sabor Brasil Market</title>
+  <meta name="description" content="Painel administrativo demonstrativo do modelo de loja Sabor Brasil Market.">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+  <section class="admin-login" id="loginView">
+    <div class="login-card">
+      <span class="eyebrow">Acesso demonstrativo</span>
+      <h1>Painel da loja</h1>
+      <p>Senha do modelo: <span class="mono">demo</span>. Nenhum dado real é usado.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginPassword">Senha</label>
+          <input id="loginPassword" type="password" placeholder="demo" autocomplete="current-password">
+        </div>
+        <p class="login-error" id="loginError" hidden>Senha incorreta. Use <span class="mono">demo</span>.</p>
+        <button class="btn btn-primary btn-block" type="submit">Entrar no painel</button>
+        <a class="btn btn-outline btn-block" href="index.html">Voltar à loja</a>
+      </form>
+    </div>
+  </section>
+
+  <div id="adminView" hidden>
+    <header class="admin-bar">
+      <div class="container admin-bar-inner">
+        <h1><span class="live-dot"></span>Painel da loja <span class="muted">· demo</span></h1>
+        <button class="admin-alert" id="alertBell" type="button" aria-label="Pedidos" title="Pedidos" aria-live="polite">
+          <span class="admin-alert-count" id="alertCount" hidden>0</span>
+        </button>
+        <button class="btn btn-outline btn-sm" id="soundBtn" type="button" aria-pressed="true"></button>
+        <button class="btn btn-outline btn-sm" id="simulateBtn" type="button"></button>
+        <a class="btn btn-quiet btn-sm" href="index.html">Ver loja</a>
+        <button class="btn btn-quiet btn-sm" id="logoutBtn" type="button">Sair</button>
+      </div>
+    </header>
+
+    <main class="container admin-main">
+      <div class="notice" style="border-radius:8px">Modelo demonstrativo: pedidos, caixa, cadastros e alterações ficam apenas neste navegador.</div>
+
+      <div class="admin-shell">
+        <aside class="admin-sidebar">
+          <div class="admin-side-head">
+            <span class="admin-side-title">Painel</span>
+            <span class="admin-side-sub">Sabor Brasil · demo</span>
+          </div>
+          <nav class="admin-nav" id="adminTabs" role="tablist" aria-orientation="vertical" aria-label="Seções do painel">
+            <button class="admin-tab" type="button" role="tab" data-tab="pdv" data-icon="cart" aria-selected="false"><span class="admin-tab-text">PDV balcão</span></button>
+            <button class="admin-tab" type="button" role="tab" data-tab="inicio" data-icon="home" aria-selected="true"><span class="admin-tab-text">Início</span></button>
+            <button class="admin-tab" type="button" role="tab" data-tab="pedidos" data-icon="package" aria-selected="false"><span class="admin-tab-text">Pedidos</span></button>
+            <button class="admin-tab" type="button" role="tab" data-tab="produtos" data-icon="tag" aria-selected="false"><span class="admin-tab-text">Produtos</span></button>
+            <button class="admin-tab" type="button" role="tab" data-tab="categorias" data-icon="chart" aria-selected="false"><span class="admin-tab-text">Categorias</span></button>
+            <button class="admin-tab" type="button" role="tab" data-tab="pagamentos" data-icon="card" aria-selected="false"><span class="admin-tab-text">Pagamentos</span></button>
+            <button class="admin-tab" type="button" role="tab" data-tab="vitrine" data-icon="image" aria-selected="false"><span class="admin-tab-text">Banner e pop-up</span></button>
+            <button class="admin-tab" type="button" role="tab" data-tab="vendedores" data-icon="users" aria-selected="false"><span class="admin-tab-text">Vendedores</span></button>
+            <button class="admin-tab" type="button" role="tab" data-tab="caixa" data-icon="cash" aria-selected="false"><span class="admin-tab-text">Caixa</span></button>
+            <button class="admin-tab" type="button" role="tab" data-tab="cupons" data-icon="star" aria-selected="false"><span class="admin-tab-text">Cupons</span></button>
+            <button class="admin-tab" type="button" role="tab" data-tab="clientes" data-icon="user" aria-selected="false"><span class="admin-tab-text">Clientes</span></button>
+            <button class="admin-tab" type="button" role="tab" data-tab="fidelidade" data-icon="star" aria-selected="false"><span class="admin-tab-text">Fidelidade</span></button>
+          </nav>
+        </aside>
+
+        <div class="admin-content">
+
+      <!-- PDV DE BALCÃO -->
+      <section class="admin-section" id="panel-pdv" data-panel="pdv" hidden>
+        <div class="pdv-grid">
+          <section class="panel pdv-catalog">
+            <div class="panel-head">
+              <div>
+                <h2>PDV de balcão</h2>
+                <p>Busque o produto, use o leitor do pinpad ou escaneie o QR da etiqueta.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" id="pdvReaderBtn" type="button" aria-pressed="false"></button>
+            </div>
+            <div class="panel-body pdv-catalog-body">
+              <div class="pdv-scan">
+                <div class="pdv-scan-row">
+                  <span class="pdv-scan-mark" aria-hidden="true"></span>
+                  <label class="visually-hidden" for="pdvScanInput">Código do leitor do pinpad ou do QR da etiqueta</label>
+                  <input id="pdvScanInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Aponte o pinpad ou digite SB-PROD-1">
+                  <button class="btn btn-primary btn-sm" id="pdvScanAdd" type="button">Adicionar</button>
+                </div>
+                <p class="pdv-scan-hint" id="pdvScanHint">Leitor desligado. Ligue para capturar a leitura do pinpad.</p>
+              </div>
+
+              <div class="pdv-search">
+                <label class="visually-hidden" for="pdvSearch">Buscar produto</label>
+                <input id="pdvSearch" type="search" autocomplete="off" placeholder="Digite o nome do produto…" aria-describedby="pdvSearchHint" aria-controls="pdvSuggest">
+                <p class="hint" id="pdvSearchHint">A prévia com foto, nome e preço aparece conforme você digita.</p>
+                <div class="pdv-suggest" id="pdvSuggest" role="listbox" aria-label="Sugestões de produto" hidden></div>
+              </div>
+
+              <div class="pdv-tiles" id="pdvTiles" aria-label="Produtos disponíveis para o balcão"></div>
+            </div>
+          </section>
+
+          <section class="panel pdv-cart">
+            <div class="panel-head">
+              <div>
+                <h2>Carrinho do balcão</h2>
+                <p id="pdvCartCount">Nenhum item no pedido.</p>
+              </div>
+              <button class="btn btn-quiet btn-sm" id="pdvClear" type="button">Limpar</button>
+            </div>
+            <div class="panel-body pdv-cart-body">
+              <div class="pdv-lines" id="pdvLines"></div>
+              <div class="pdv-total">
+                <span>Total do balcão</span>
+                <strong id="pdvTotal">€ 0,00</strong>
+              </div>
+              <p class="pdv-discount-line" id="pdvDiscountLine" hidden></p>
+            </div>
+          </section>
+
+          <section class="panel pdv-checkout">
+            <div class="panel-head">
+              <div>
+                <h2>Fechamento e nota</h2>
+                <p>Pagamento, dados do cliente e impressão na Daruma.</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="field field-wide pdv-seller-field">
+                <span class="field-label">Vendedor do balcão</span>
+                <div class="pdv-seller" id="pdvSellerBar">
+                  <span id="pdvSellerName" class="pdv-seller-name">Nenhum vendedor selecionado</span>
+                  <button class="btn btn-outline btn-sm" id="pdvSellerChange" type="button">Escolher vendedor</button>
+                </div>
+                <div class="pdv-pin" id="pdvPinBox" hidden>
+                  <label class="visually-hidden" for="pdvSellerSelect">Vendedor</label>
+                  <select id="pdvSellerSelect"></select>
+                  <label class="visually-hidden" for="pdvSellerPin">Senha do vendedor</label>
+                  <input id="pdvSellerPin" type="password" inputmode="numeric" maxlength="4" placeholder="Senha de 4 dígitos" autocomplete="off">
+                  <button class="btn btn-primary btn-sm" id="pdvSellerConfirm" type="button">Confirmar</button>
+                  <button class="btn btn-quiet btn-sm" id="pdvSellerCancel" type="button">Cancelar</button>
+                </div>
+                <p class="hint" id="pdvSellerHint">A senha de 4 dígitos é pedida ao escolher ou trocar o vendedor — o carrinho do balcão continua montado.</p>
+              </div>
+              <div class="field">
+                <span class="field-label">Forma de pagamento</span>
+                <div class="pay-chips" id="pdvPayments" role="group" aria-label="Forma de pagamento do balcão"></div>
+              </div>
+              <div class="field field-wide">
+                <label for="pdvCoupon">Cupom de desconto (opcional)</label>
+                <div class="pdv-coupon">
+                  <input id="pdvCoupon" type="text" placeholder="Código do cupom" autocomplete="off" autocapitalize="characters">
+                  <button class="btn btn-outline btn-sm" id="pdvCouponApply" type="button">Aplicar</button>
+                  <button class="btn btn-quiet btn-sm" id="pdvCouponClear" type="button">Remover</button>
+                </div>
+                <p class="hint" id="pdvCouponHint">Cupom é opcional. Sem código, o balcão fecha pelo valor cheio.</p>
+              </div>
+              <div class="admin-form pdv-form">
+                <div class="field field-wide">
+                  <label for="pdvName">Nome completo do cliente</label>
+                  <input id="pdvName" type="text" placeholder="Ex.: Maria da Silva" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="pdvPhone">Telefone</label>
+                  <input id="pdvPhone" type="tel" placeholder="+353 83 000 0000" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="pdvEircode">Eircode</label>
+                  <input id="pdvEircode" type="text" placeholder="D02 X285" autocomplete="off">
+                </div>
+                <div class="field field-wide">
+                  <label for="pdvAddress">Endereço de entrega</label>
+                  <textarea id="pdvAddress" rows="2" placeholder="Rua, número, bairro — Dublin"></textarea>
+                </div>
+                <div class="field field-wide">
+                  <label for="pdvDelivery">Tipo de entrega</label>
+                  <select id="pdvDelivery">
+                    <option value="balcao">Retirada no balcão</option>
+                    <option value="motoboy">Motoboy — Dublin</option>
+                    <option value="anpost">An Post — toda a Irlanda</option>
+                  </select>
+                </div>
+                <div class="field field-wide">
+                  <label for="pdvNote">Observação (opcional)</label>
+                  <input id="pdvNote" type="text" placeholder="Ex.: cortar a picanha em bifes" autocomplete="off">
+                </div>
+              </div>
+              <button class="btn btn-outline btn-block" id="pdvLocate" type="button">Capturar localização para a rota</button>
+              <label class="check-line"><input id="pdvPrint" type="checkbox" checked><span>Mostrar a nota para imprimir ao finalizar</span></label>
+              <button class="btn btn-primary btn-block" id="pdvFinish" type="button">Finalizar pedido do balcão</button>
+              <div class="admin-hint" id="pdvHint" hidden></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- INÍCIO -->
+      <section class="admin-section" id="panel-inicio" data-panel="inicio">
+        <div class="stat-row stat-row-4">
+          <div class="stat"><span>Entradas</span><strong id="cashIn">€ 0,00</strong></div>
+          <div class="stat"><span>Saídas</span><strong id="cashOut">€ 0,00</strong></div>
+          <div class="stat"><span>Saldo em caixa</span><strong id="cashBalance">€ 0,00</strong></div>
+          <div class="stat"><span>Pedidos no modelo</span><strong id="statTotal">0</strong></div>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Movimento por forma de pagamento</h2>
+              <p>Escolha quais formas aparecem no resumo (cartão, dinheiro, Pix, IBAN).</p>
+            </div>
+            <div class="pay-filter" id="dashPayFilter" role="group" aria-label="Formas de pagamento exibidas"></div>
+          </div>
+          <div class="panel-body">
+            <div class="dash-methods" id="dashMethods"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Lançar entrada ou saída</h2>
+              <p>Valores de demonstração para o caixa do turno.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <form class="admin-form" id="cashForm">
+              <div class="field">
+                <label for="cashType">Tipo</label>
+                <select id="cashType">
+                  <option value="in">Entrada</option>
+                  <option value="out">Saída</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cashAmount">Valor (€)</label>
+                <input id="cashAmount" type="number" step="0.01" min="0" placeholder="0,00" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="cashMethod">Forma de pagamento</label>
+                <select id="cashMethod"></select>
+              </div>
+              <div class="field">
+                <label for="cashSeller">Vendedor</label>
+                <select id="cashSeller"></select>
+              </div>
+              <div class="field">
+                <label for="cashNote">Observação</label>
+                <input id="cashNote" type="text" placeholder="Ex.: pedido SB-261215-101">
+              </div>
+              <button class="btn btn-primary" type="submit" id="cashSubmit">Lançar no caixa</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Últimos lançamentos</h2>
+              <p>Os 5 movimentos mais recentes do caixa.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" type="button" data-goto-tab="caixa">Ver caixa completo</button>
+          </div>
+          <div class="panel-body"><div class="cash-list" id="dashCashList"></div></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Vendedores por turno de caixa</h2>
+              <p>Quem está no caixa agora e em qual turno.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" type="button" data-goto-tab="vendedores">Cadastrar vendedor</button>
+          </div>
+          <div class="panel-body"><div class="shift-list" id="dashShifts"></div></div>
+        </section>
+      </section>
+
+      <!-- PEDIDOS -->
+      <section class="admin-section" id="panel-pedidos" data-panel="pedidos" hidden>
+        <div class="stat-row">
+          <div class="stat"><span>Pedidos no modelo</span><strong id="statOrders">0</strong></div>
+          <div class="stat"><span>Em preparo</span><strong id="statPreparing">0</strong></div>
+          <div class="stat"><span>Concluídos</span><strong id="statDone">0</strong></div>
+        </div>
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Pedidos em tempo real</h2>
+              <p>Novos pedidos entram com alerta sonoro e destaque no card. Use "Avisar no WhatsApp" para enviar o status ao cliente.</p>
+            </div>
+            <span class="mono muted" id="lastUpdate">—</span>
+          </div>
+          <div class="panel-body"><div class="kanban" id="kanban"></div></div>
+        </section>
+      </section>
+
+      <!-- PRODUTOS -->
+      <section class="admin-section" id="panel-produtos" data-panel="produtos" hidden>
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Cadastrar produto</h2>
+              <p>O produto entra na loja deste navegador e pode ser editado ou removido.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <form class="admin-form" id="productForm">
+              <div class="field">
+                <label for="prodName">Nome do produto</label>
+                <input id="prodName" type="text" placeholder="Ex.: Paçoca de amendoim" required>
+              </div>
+              <div class="field">
+                <label for="prodCategory">Categoria</label>
+                <select id="prodCategory"></select>
+              </div>
+              <div class="field">
+                <label for="prodPrice">Preço (€)</label>
+                <input id="prodPrice" type="number" step="0.01" min="0" placeholder="0,00" required>
+              </div>
+              <div class="field">
+                <label for="prodUnit">Unidade / peso</label>
+                <input id="prodUnit" type="text" placeholder="Pacote 500 g">
+              </div>
+              <div class="field">
+                <label for="prodBadge">Selo (opcional)</label>
+                <input id="prodBadge" type="text" placeholder="Novidade">
+              </div>
+              <div class="field">
+                <label for="prodArt">Foto do catálogo</label>
+                <select id="prodArt"></select>
+              </div>
+              <div class="field">
+                <label for="prodStock">Estoque (unidades)</label>
+                <input id="prodStock" type="number" min="0" step="1" placeholder="Em branco = sem controle">
+                <p class="upload-help">Deixe em branco para vender sem limite. Com um número, o produto para de vender ao chegar a <strong>0</strong>.</p>
+              </div>
+              <div class="field field-wide">
+                <label for="prodImage">Imagem do produto (URL ou upload)</label>
+                <input id="prodImage" type="text" placeholder="assets/img/feijao.jpg ou https://...">
+                <div class="upload-row">
+                  <button class="btn btn-outline" type="button" data-upload="product">Enviar imagem do computador</button>
+                  <button class="btn btn-quiet" type="button" data-upload-clear="product">Remover imagem</button>
+                  <input hidden id="prodImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/avif">
+                </div>
+                <p class="upload-help">Opcional. Se nenhuma imagem for enviada, o produto usa a <strong>foto do catálogo</strong> escolhida acima. JPG, PNG, WebP ou AVIF até <strong>3 MB</strong>, recortada em <strong>quadrado (1200×1200)</strong> e recomprimida.</p>
+                <div class="upload-preview" id="prodImagePreview" hidden></div>
+              </div>
+              <button class="btn btn-primary" type="submit">Cadastrar produto</button>
+            </form>
+            <div class="admin-hint" id="productFormHint" hidden></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Produtos e preços</h2>
+              <p>Alterações de demonstração valem somente neste navegador.</p>
+            </div>
+            <div class="panel-head-actions">
+              <button class="btn btn-outline btn-sm" id="labelsAllBtn" type="button">Etiquetas QR</button>
+              <button class="btn btn-outline btn-sm" id="resetCatalog" type="button"></button>
+            </div>
+          </div>
+          <div class="panel-body"><div class="admin-table" id="productRows"></div></div>
+        </section>
+      </section>
+
+      <!-- CATEGORIAS -->
+      <section class="admin-section" id="panel-categorias" data-panel="categorias" hidden>
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Cadastro de categoria</h2>
+              <p>Categorias novas aparecem nas abas e nos filtros da loja.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <form class="admin-form admin-form-inline" id="categoryForm">
+              <div class="field">
+                <label for="catName">Nome da categoria</label>
+                <input id="catName" type="text" placeholder="Ex.: Congelados" required>
+              </div>
+              <button class="btn btn-primary" type="submit">Cadastrar categoria</button>
+            </form>
+            <div class="admin-hint" id="categoryHint" hidden></div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <div><h2>Categorias da loja</h2><p>As categorias padrão do modelo não podem ser removidas.</p></div>
+          </div>
+          <div class="panel-body"><div class="chip-list" id="categoryList"></div></div>
+        </section>
+      </section>
+
+      <!-- PAGAMENTOS -->
+      <section class="admin-section" id="panel-pagamentos" data-panel="pagamentos" hidden>
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Cadastro de forma de pagamento</h2>
+              <p>As formas ativas aparecem no checkout e no caixa. Escolha o tipo para o ícone e o comportamento.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <form class="admin-form" id="paymentForm">
+              <div class="field">
+                <label for="payLabel">Nome exibido</label>
+                <input id="payLabel" type="text" placeholder="Ex.: Multibanco" required>
+              </div>
+              <div class="field">
+                <label for="payKind">Tipo</label>
+                <select id="payKind"></select>
+              </div>
+              <button class="btn btn-primary" type="submit">Cadastrar forma de pagamento</button>
+            </form>
+            <div class="admin-hint" id="paymentHint" hidden></div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <div><h2>Formas de pagamento</h2><p>Ative, pause ou remova. "Mostrar no resumo" controla o painel inicial.</p></div>
+          </div>
+          <div class="panel-body"><div class="pay-list" id="paymentList"></div></div>
+        </section>
+      </section>
+
+      <!-- VITRINE -->
+      <section class="admin-section" id="panel-vitrine" data-panel="vitrine" hidden>
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Banner principal</h2>
+              <p>Altere o texto, a chamada e a imagem do topo da loja.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <form class="admin-form" id="bannerForm">
+              <div class="field">
+                <label for="bannerEyebrow">Linha de apoio (eyebrow)</label>
+                <input id="bannerEyebrow" type="text">
+              </div>
+              <div class="field">
+                <label for="bannerHeadline">Título principal</label>
+                <input id="bannerHeadline" type="text">
+              </div>
+              <div class="field field-wide">
+                <label for="bannerCopy">Texto do banner</label>
+                <textarea id="bannerCopy" rows="3"></textarea>
+              </div>
+              <div class="field">
+                <label for="bannerCta">Texto do botão</label>
+                <input id="bannerCta" type="text">
+              </div>
+              <div class="field field-wide">
+                <label for="bannerImage">Imagem do banner (URL ou upload)</label>
+                <input id="bannerImage" type="text" placeholder="assets/img/hero-banner.png ou https://...">
+                <div class="upload-row">
+                  <button class="btn btn-outline" type="button" data-upload="banner">Enviar imagem do computador</button>
+                  <button class="btn btn-quiet" type="button" data-upload-clear="banner">Remover imagem</button>
+                  <input hidden id="bannerImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/avif">
+                </div>
+                <p class="upload-help">JPG, PNG, WebP ou AVIF, até <strong>3 MB</strong> (recomendado 1920×1080). O arquivo é recortado e salvo automaticamente em <strong>16:9 (1600×900)</strong> e recomprimido — assim o topo da loja nunca quebra. Prefira foto horizontal com o assunto centralizado; o centro da imagem é preservado no recorte.</p>
+                <div class="upload-preview" id="bannerImagePreview" hidden></div>
+              </div>
+              <label class="check-line">
+                <input id="bannerVisible" type="checkbox">
+                <span>Mostrar banner principal na loja</span>
+              </label>
+              <button class="btn btn-primary" type="submit">Salvar banner</button>
+            </form>
+            <div class="admin-hint" id="bannerHint" hidden></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Pop-up da loja</h2>
+              <p>Janela que abre ao entrar na loja (uma vez por sessão quando marcado).</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <form class="admin-form" id="popupForm">
+              <div class="field field-wide">
+                <label for="popupTitleInput">Título do pop-up</label>
+                <input id="popupTitleInput" type="text">
+              </div>
+              <div class="field field-wide">
+                <label for="popupText">Mensagem</label>
+                <textarea id="popupText" rows="3"></textarea>
+              </div>
+              <div class="field field-wide">
+                <label for="popupImage">Imagem do pop-up (URL ou upload)</label>
+                <input id="popupImage" type="text" placeholder="Em branco = pop-up só com texto">
+                <div class="upload-row">
+                  <button class="btn btn-outline" type="button" data-upload="popup">Enviar imagem do computador</button>
+                  <button class="btn btn-quiet" type="button" data-upload-clear="popup">Remover imagem</button>
+                  <input hidden id="popupImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/avif">
+                </div>
+                <p class="upload-help">Mesmas regras do banner: JPG, PNG, WebP ou AVIF até <strong>3 MB</strong>, ajustada para <strong>16:9 (1600×900)</strong>. Sem imagem, o pop-up abre apenas com título, mensagem e botão.</p>
+                <div class="upload-preview" id="popupImagePreview" hidden></div>
+              </div>
+              <div class="field">
+                <label for="popupButton">Texto do botão</label>
+                <input id="popupButton" type="text">
+              </div>
+              <div class="field">
+                <label for="popupLink">Link do botão</label>
+                <input id="popupLink" type="text" placeholder="#catalogo">
+              </div>
+              <label class="check-line">
+                <input id="popupEnabled" type="checkbox">
+                <span>Ativar pop-up na loja</span>
+              </label>
+              <label class="check-line">
+                <input id="popupOnce" type="checkbox">
+                <span>Mostrar apenas uma vez por sessão</span>
+              </label>
+              <button class="btn btn-primary" type="submit">Salvar pop-up</button>
+            </form>
+            <div class="admin-hint" id="popupHint" hidden></div>
+            <div class="popup-preview" id="popupPreview" aria-hidden="true"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Logo da loja</h2>
+              <p>Troca a marca do topo (lado esquerdo do cabeçalho da loja). Em branco, volta o ícone + nome padrão.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <form class="admin-form" id="logoForm">
+              <div class="field field-wide">
+                <label for="logoImage">Logo (URL ou upload)</label>
+                <input id="logoImage" type="text" placeholder="assets/img/logo.png ou https://...">
+                <div class="upload-row">
+                  <button class="btn btn-outline" type="button" data-upload="logo">Enviar imagem do computador</button>
+                  <button class="btn btn-quiet" type="button" data-upload-clear="logo">Remover logo</button>
+                  <input hidden id="logoImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/avif">
+                </div>
+                <p class="upload-help">JPG, PNG, WebP ou AVIF até <strong>3 MB</strong>. A imagem é encaixada em <strong>256×256 com fundo transparente</strong> (sem cortar nada) e aparece no topo com altura fixa — por isso o cabeçalho <strong>nunca quebra</strong>. Ideal: marca quadrada ou compacta, de preferência <strong>PNG com fundo transparente</strong>.</p>
+                <div class="upload-preview" id="logoImagePreview" hidden></div>
+              </div>
+              <button class="btn btn-primary" type="submit">Salvar logo</button>
+            </form>
+            <div class="admin-hint" id="logoHint" hidden></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>WhatsApp e pedidos</h2>
+              <p>Escolha se o cliente finaliza pelo WhatsApp, o número que recebe os pedidos e o botão flutuante da loja.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <form class="admin-form" id="whatsappForm">
+              <label class="check-line">
+                <input id="waEnabled" type="checkbox">
+                <span>Permitir que o cliente finalize o pedido pelo WhatsApp</span>
+              </label>
+              <div class="field field-wide">
+                <label for="waNumber">Número do WhatsApp que recebe os pedidos</label>
+                <input id="waNumber" type="tel" placeholder="+353 87 000 0000" inputmode="tel" autocomplete="off">
+                <p class="hint">Formato internacional (com DDI). Os espaços são ignorados. Em branco, o WhatsApp abre com a mensagem pronta para escolher o contato.</p>
+              </div>
+              <label class="check-line">
+                <input id="waFloatEnabled" type="checkbox">
+                <span>Mostrar botão flutuante do WhatsApp na loja (canto inferior direito)</span>
+              </label>
+              <label class="check-line">
+                <input id="waFloatPulse" type="checkbox">
+                <span>Botão flutuante pulsando para chamar atenção</span>
+              </label>
+              <button class="btn btn-primary" type="submit">Salvar WhatsApp</button>
+            </form>
+            <div class="admin-hint" id="whatsappHint" hidden></div>
+          </div>
+        </section>
+      </section>
+
+      <!-- VENDEDORES -->
+      <section class="admin-section" id="panel-vendedores" data-panel="vendedores" hidden>
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Cadastro de vendedor</h2>
+              <p>Nome do vendedor e turno de caixa (ex.: Manhã · 08:00–14:00).</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <form class="admin-form" id="sellerForm">
+              <div class="field">
+                <label for="sellerName">Nome do vendedor</label>
+                <input id="sellerName" type="text" placeholder="Ex.: João Pereira" required>
+              </div>
+              <div class="field">
+                <label for="sellerShift">Turno de caixa</label>
+                <input id="sellerShift" type="text" placeholder="Ex.: Noite · 18:00–00:00" required>
+              </div>
+              <div class="field">
+                <label for="sellerPassword">Senha do PDV (4 dígitos)</label>
+                <input id="sellerPassword" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="4 números, ex.: 2587" autocomplete="off" required>
+                <p class="upload-help">Apenas números. Não pode ser <strong>1234</strong> nem <strong>4321</strong>. É pedida no PDV ao escolher o vendedor e ao abrir o caixa.</p>
+              </div>
+              <button class="btn btn-primary" type="submit">Cadastrar vendedor</button>
+            </form>
+            <div class="admin-hint" id="sellerHint" hidden></div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <div><h2>Vendedores e turnos</h2><p>O vendedor selecionado é gravado em cada lançamento de caixa.</p></div>
+          </div>
+          <div class="panel-body"><div class="seller-list" id="sellerList"></div></div>
+        </section>
+      </section>
+
+      <!-- CAIXA -->
+      <section class="admin-section" id="panel-caixa" data-panel="caixa" hidden>
+        <div class="stat-row stat-row-4">
+          <div class="stat"><span>Entradas</span><strong id="cashIn2">€ 0,00</strong></div>
+          <div class="stat"><span>Saídas</span><strong id="cashOut2">€ 0,00</strong></div>
+          <div class="stat"><span>Saldo em caixa</span><strong id="cashBalance2">€ 0,00</strong></div>
+          <div class="stat"><span>Lançamentos</span><strong id="cashCount">0</strong></div>
+        </div>
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Turno de caixa</h2>
+              <p>Abra o caixa com o fundo do dia e o vendedor responsável. Trocar de turno é fechar e abrir de novo com novo fundo.</p>
+            </div>
+            <span class="mono muted" id="cashSessionState">Caixa fechado</span>
+          </div>
+          <div class="panel-body">
+            <div class="session-active" id="cashSessionBox"></div>
+            <form class="admin-form" id="cashOpenForm">
+              <div class="field">
+                <label for="cashOpenAmount">Fundo de caixa (€)</label>
+                <input id="cashOpenAmount" type="number" step="0.01" min="0" placeholder="Ex.: 100,00" inputmode="decimal" required>
+              </div>
+              <div class="field">
+                <label for="cashOpenSeller">Vendedor do turno</label>
+                <select id="cashOpenSeller"></select>
+              </div>
+              <div class="field">
+                <label for="cashOpenPin">Senha do vendedor (4 dígitos)</label>
+                <input id="cashOpenPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+              </div>
+              <button class="btn btn-primary" type="submit" id="cashOpenSubmit">Abrir caixa do turno</button>
+            </form>
+            <form class="admin-form" id="cashCloseForm" hidden>
+              <div class="field">
+                <label for="cashCloseAmount">Valor contado no fechamento (€)</label>
+                <input id="cashCloseAmount" type="number" step="0.01" min="0" placeholder="Ex.: 250,00" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="cashCloseNote">Observação do fechamento</label>
+                <input id="cashCloseNote" type="text" placeholder="Ex.: conferido, sem diferenças">
+              </div>
+              <button class="btn btn-outline" type="submit">Fechar turno e caixa</button>
+            </form>
+            <div class="admin-hint" id="cashSessionHint" hidden></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div><h2>Turnos</h2><p>Histórico de aberturas e fechamentos de caixa deste navegador.</p></div>
+          </div>
+          <div class="panel-body"><div class="session-list" id="sessionList"></div></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Movimentos do caixa</h2>
+              <p>Entradas e saídas de demonstração, com forma de pagamento, vendedor e turno.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" type="button" data-goto-tab="inicio">Lançar novo valor</button>
+          </div>
+          <div class="panel-body"><div class="cash-list" id="cashList"></div></div>
+        </section>
+      </section>
+
+      <!-- CLIENTES -->
+      <section class="admin-section" id="panel-clientes" data-panel="clientes" hidden>
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Cadastrar cliente</h2>
+              <p>Cadastro manual para clientes que já compram no balcão (nome, telefone e endereço).</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <form class="admin-form" id="customerForm">
+              <div class="field">
+                <label for="custFormName">Nome completo</label>
+                <input id="custFormName" type="text" placeholder="Ex.: Maria da Silva" required>
+              </div>
+              <div class="field">
+                <label for="custFormPhone">Telefone</label>
+                <input id="custFormPhone" type="tel" placeholder="+353 83 000 0000" required>
+              </div>
+              <div class="field field-wide">
+                <label for="custFormAddress">Endereço</label>
+                <input id="custFormAddress" type="text" placeholder="Rua, número — Dublin">
+              </div>
+              <button class="btn btn-primary" type="submit">Cadastrar cliente</button>
+            </form>
+            <div class="admin-hint" id="customerFormHint" hidden></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Clientes cadastrados</h2>
+              <p>Cadastro feito na loja: nome, telefone, endereço e localização capturada.</p>
+            </div>
+            <span class="mono muted" id="customerCount">0 clientes</span>
+          </div>
+          <div class="panel-body"><div class="customer-list" id="customerList"></div></div>
+        </section>
+      </section>
+
+      <!-- FIDELIDADE -->
+      <section class="admin-section" id="panel-fidelidade" data-panel="fidelidade" hidden>
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Cartão fidelidade</h2>
+              <p>Programa de fidelidade do cliente: escolha em quantas compras ele ganha o brinde e qual brinde entregar.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <form class="admin-form" id="loyaltyForm">
+              <div class="field">
+                <label for="loyaltyGoal">Compras para ganhar o brinde</label>
+                <input id="loyaltyGoal" type="number" min="1" max="100" step="1" value="5" inputmode="numeric">
+              </div>
+              <div class="field field-wide">
+                <label for="loyaltyGift">Brinde oferecido</label>
+                <input id="loyaltyGift" type="text" placeholder="Ex.: Um pão de queijo grátis">
+              </div>
+              <label class="check-line">
+                <input id="loyaltyEnabled" type="checkbox">
+                <span>Ativar o cartão fidelidade na loja</span>
+              </label>
+              <button class="btn btn-primary" type="submit">Salvar fidelidade</button>
+            </form>
+            <div class="admin-hint" id="loyaltyHint" hidden></div>
+            <p class="upload-help" id="loyaltySummary"></p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Progresso dos clientes</h2>
+              <p>Quantas compras cada cliente tem no cartão. Use o botão de WhatsApp para fazer o follow-up.</p>
+            </div>
+          </div>
+          <div class="panel-body"><div class="loyalty-list" id="loyaltyList"></div></div>
+        </section>
+      </section>
+
+      <!-- CUPONS -->
+      <section class="admin-section" id="panel-cupons" data-panel="cupons" hidden>
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Cadastrar cupom</h2>
+              <p>Desconto por porcentagem ou valor fixo, aplicado a um produto, categoria ou todo o pedido. Uso opcional na loja e no balcão.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <form class="admin-form" id="couponForm">
+              <div class="field">
+                <label for="couponCode">Código do cupom</label>
+                <input id="couponCode" type="text" placeholder="Ex.: BRASIL10" autocomplete="off" autocapitalize="characters" required>
+              </div>
+              <div class="field">
+                <label for="couponScope">Aplicar em</label>
+                <select id="couponScope">
+                  <option value="all">Todo o pedido</option>
+                  <option value="category">Uma categoria</option>
+                  <option value="product">Um produto</option>
+                </select>
+              </div>
+              <div class="field" id="couponTargetField" hidden>
+                <label for="couponTarget">Alvo do desconto</label>
+                <select id="couponTarget"></select>
+              </div>
+              <div class="field">
+                <label for="couponType">Tipo de desconto</label>
+                <select id="couponType">
+                  <option value="percent">Porcentagem (%)</option>
+                  <option value="fixed">Valor fixo (€)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="couponValue">Valor do desconto</label>
+                <input id="couponValue" type="number" step="0.01" min="0" placeholder="Ex.: 10" required>
+              </div>
+              <button class="btn btn-primary" type="submit">Cadastrar cupom</button>
+            </form>
+            <div class="admin-hint" id="couponHint" hidden></div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <div><h2>Cupons ativos</h2><p>O cliente digita o código no carrinho da loja ou o operador aplica no balcão.</p></div>
+          </div>
+          <div class="panel-body"><div class="coupon-list" id="couponList"></div></div>
+        </section>
+      </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="modal modal-wide" id="receiptModal" aria-label="Nota do pedido">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Nota para a Daruma</h2>
+        <button class="icon-button" id="receiptClose" type="button" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="receipt-toolbar">
+          <label class="receipt-field" for="receiptScale">
+            <span>Tamanho da letra</span>
+            <select id="receiptScale">
+              <option value="0.85">Pequena</option>
+              <option value="1" selected>Média</option>
+              <option value="1.15">Grande</option>
+              <option value="1.3">Extra grande</option>
+            </select>
+          </label>
+          <label class="check-line"><input id="receiptQr" type="checkbox" checked><span>QR do endereço para o motoboy</span></label>
+        </div>
+        <div class="receipt-stage"><div class="receipt-paper" id="receiptPreview"></div></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" id="receiptPrint" type="button">Imprimir nota</button>
+        <button class="btn btn-outline" id="receiptCopy" type="button">Copiar resumo</button>
+        <button class="btn btn-quiet" id="receiptClose2" type="button">Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal modal-wide" id="labelModal" aria-label="Etiquetas QR dos produtos">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="labelTitle">Etiquetas QR</h2>
+        <button class="icon-button" id="labelClose" type="button" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="hint">Cada produto tem um QR independente com o código <span class="mono">SB-PROD-&lt;id&gt;</span>, reconhecido pelo leitor do PDV. Cada etiqueta tem <strong>4×4 cm</strong> (descrição + QR + preço) e as colunas se ajustam sozinhas à folha.</p>
+        <div class="label-toolbar">
+          <label class="receipt-field" for="labelPaper">
+            <span>Folha</span>
+            <select id="labelPaper">
+              <option value="a4" selected>A4 (210×297 mm)</option>
+              <option value="custom">Personalizado (mm)</option>
+            </select>
+          </label>
+          <label class="receipt-field" id="labelCustomWrap" hidden>
+            <span>Largura × altura</span>
+            <input id="labelPaperW" type="number" min="40" max="1000" step="1" value="100" inputmode="numeric" aria-label="Largura da folha em milímetros">
+            <span>×</span>
+            <input id="labelPaperH" type="number" min="40" max="1000" step="1" value="150" inputmode="numeric" aria-label="Altura da folha em milímetros">
+            <span>mm</span>
+          </label>
+        </div>
+        <div class="label-stage" id="labelPreview"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" id="labelPrintBtn" type="button">Imprimir etiquetas</button>
+        <button class="btn btn-quiet" id="labelClose2" type="button">Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="couponPrint" aria-hidden="true"></div>
+  <div id="labelPrint" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="assets/config.js"></script>
+  <script src="assets/store.js"></script>
+  <script src="assets/qr.js"></script>
+  <script src="assets/admin.js"></script>
+</body>
+</html>

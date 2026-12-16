@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="text-scale" content="scale">
+  <title>Sabor Brasil — vitrine em scroll</title>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <style>
+    :root {
+      --ground: #D9D9D9;
+      --green: #1E7A4B;
+      --green-dark: #0F5733;
+      --yellow: #F2B705;
+      --cream: #F7D983;
+      --ink: #000000;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--ground); color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .top {
+      position: relative; z-index: 5; display: flex; align-items: center;
+      justify-content: space-between; gap: 16px; padding: 20px clamp(20px, 5vw, 64px);
+      font-size: .875rem; font-weight: 700;
+    }
+    .top a { color: inherit; text-decoration: none; }
+    .top span { color: var(--green-dark); }
+    .intro {
+      min-height: 70svh; display: grid; align-content: center;
+      padding: 40px clamp(20px, 8vw, 120px) 80px;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: Arial, Helvetica, sans-serif; font-size: .75rem;
+      letter-spacing: .12em; text-transform: uppercase; color: var(--green-dark);
+    }
+    .eyebrow::before { content: ''; width: 28px; height: 1px; background: currentColor; }
+    h1 {
+      font-size: clamp(2.25rem, 7vw, 6rem); line-height: .98;
+      letter-spacing: -.05em; text-wrap: balance; margin: 18px 0 0; max-width: 16ch;
+    }
+    .intro p { max-width: 46ch; margin: 22px 0 0; font-size: clamp(1rem, 1.6vw, 1.25rem); }
+    .hint {
+      display: inline-flex; align-items: center; gap: 10px; margin-top: 34px;
+      font-family: Arial, Helvetica, sans-serif; font-size: .75rem; color: var(--green-dark);
+    }
+    .stage { position: relative; height: 360svh; }
+    .stage__pin {
+      position: sticky; top: 0; height: 100svh; overflow: hidden;
+      background: var(--green-dark); color: #fff;
+    }
+    .stage__pin::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, transparent 30%, rgba(0,0,0,.28));
+    }
+    .layer {
+      position: absolute; inset: 0; margin: auto;
+      display: grid; place-items: center; will-change: transform, opacity;
+    }
+    .layer img {
+      width: min(56vw, 520px); height: min(56vw, 520px); object-fit: contain;
+      filter: drop-shadow(0 24px 40px rgba(0,0,0,.35));
+    }
+    .layer figcaption {
+      position: absolute; left: clamp(16px, 6vw, 80px); bottom: clamp(24px, 8vh, 80px);
+      z-index: 3; max-width: 34ch;
+      font-size: clamp(1.5rem, 4vw, 3.5rem); line-height: 1.05;
+      letter-spacing: -.035em; font-weight: 700; text-wrap: balance;
+    }
+    .layer figcaption small {
+      display: block; margin-bottom: 10px; color: var(--cream);
+      font: 500 .75rem/1 Arial, Helvetica, sans-serif; letter-spacing: .1em;
+    }
+    .readout {
+      position: absolute; z-index: 4; right: clamp(16px, 5vw, 64px);
+      top: 50%; transform: translateY(-50%);
+      font: 500 .75rem/1.6 Arial, Helvetica, sans-serif; color: var(--cream);
+      text-align: right;
+    }
+    .readout b { display: block; color: #fff; font-size: 1.5rem; }
+    .after {
+      min-height: 80svh; padding: 100px clamp(20px, 8vw, 120px);
+      display: grid; gap: 24px; align-content: center;
+    }
+    .after h2 { font-size: clamp(1.75rem, 4vw, 3rem); letter-spacing: -.035em; text-wrap: balance; margin: 0; }
+    .after p { max-width: 52ch; margin: 0; }
+    .after a {
+      justify-self: start; margin-top: 12px; padding: 14px 22px; border-radius: 10px;
+      background: var(--green); color: #fff; text-decoration: none; font-weight: 700;
+    }
+    @media (max-width: 640px) {
+      .layer img { width: 76vw; height: 76vw; }
+      .readout { display: none; }
+      .layer figcaption { left: 20px; right: 20px; max-width: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .stage { height: auto; }
+      .stage__pin { position: relative; height: auto; padding: 60px 0; }
+      .layer { position: relative; inset: auto; margin: 0 0 40px; }
+      .layer img { width: min(70vw, 360px); height: auto; }
+      .layer figcaption { position: relative; left: auto; bottom: auto; margin: 16px 20px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a href="index.html">← Voltar à loja</a>
+    <span>Sabor Brasil · vitrine em scroll</span>
+  </header>
+
+  <section class="intro">
+    <span class="eyebrow">Vitrine da semana</span>
+    <h1>O sabor do Brasil, quadro a quadro</h1>
+    <p>Modelo demonstrativo: role a página e veja três produtos ganharem o centro das atenções. Nada é vendido aqui.</p>
+    <span class="hint">↓ Role para ver a vitrine</span>
+  </section>
+
+  <section class="stage" id="vitrine" aria-label="Vitrine em scroll">
+    <div class="stage__pin">
+      <figure class="layer" data-layer>
+        <img src="assets/img/picanha.jpg" alt="Picanha maturada" width="225" height="225">
+        <figcaption><small>01 · Açougue</small>Picanha maturada</figcaption>
+      </figure>
+      <figure class="layer" data-layer>
+        <img src="assets/img/feijao.jpg" alt="Feijão carioca" width="282" height="384">
+        <figcaption><small>02 · Mercearia</small>Feijão carioca tipo 1</figcaption>
+      </figure>
+      <figure class="layer" data-layer>
+        <img src="assets/img/paoDeQueijo.jpg" alt="Pão de queijo congelado" width="390" height="512">
+        <figcaption><small>03 · Padaria</small>Pão de queijo congelado</figcaption>
+      </figure>
+      <div class="readout" aria-hidden="true">
+        <b id="step">01 / 03</b>
+        <span id="pct">0% da vitrine</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="after">
+    <h2>Monte seu pedido na loja</h2>
+    <p>Escolha seus produtos, veja as opções de entrega em Dublin e envio para toda a Irlanda. Checkouts demonstrativos, sem cobrança nem envio real.</p>
+    <a href="index.html#catalogo">Ver produtos</a>
+  </section>
+
+  <script>
+    (function () {
+      const stage = document.getElementById('vitrine');
+      const layers = Array.from(stage.querySelectorAll('[data-layer]'));
+      const step = document.getElementById('step');
+      const pct = document.getElementById('pct');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+      const range = (v, a, b) => clamp((v - a) / (b - a));
+      const ease = (t) => 1 - Math.pow(1 - t, 3);
+
+      function render(p) {
+        const els = Array.from(document.querySelectorAll('#vitrine [data-layer]'));
+        const n = els.length;
+        els.forEach(function (layer, i) {
+          const start = i / n;
+          const end = (i + 1) / n;
+          const t = ease(range(p, i === 0 ? start - 0.08 : start, end));
+          const out = i < n - 1 ? range(p, end - 0.06, end + 0.04) : 0;
+          const scale = 0.82 + 0.18 * t;
+          const y = (1 - t) * 16;
+          layer.style.opacity = String(t * (1 - out));
+          layer.style.transform = 'translate3d(0,' + y + 'vh,0) scale(' + scale + ')';
+        });
+        window.__dbg = { p: Number(p.toFixed(3)), n: n, op: els.map(function (e) { return e.style.opacity; }) };
+        const idx = Math.min(n, Math.floor(p * n) + 1);
+        step.textContent = String(idx).padStart(2, '0') + ' / 0' + n;
+        pct.textContent = Math.round(p * 100) + '% da vitrine';
+      }
+
+      if (reduced) { render(0); return; }
+
+      let last = -1, raf = 0;
+      function frame() {
+        const rect = stage.getBoundingClientRect();
+        const vh = window.innerHeight;
+        if (rect.bottom >= 0 && rect.top <= vh) {
+          const p = clamp(-rect.top / Math.max(1, rect.height - vh), 0, 1);
+          if (Math.abs(p - last) > 0.00005) { last = p; render(p); }
+        }
+        raf = requestAnimationFrame(frame);
+      }
+      render(0);
+      raf = requestAnimationFrame(frame);
+      window.addEventListener('pagehide', function () { cancelAnimationFrame(raf); });
+    })();
+  </script>
+</body>
+</html>
