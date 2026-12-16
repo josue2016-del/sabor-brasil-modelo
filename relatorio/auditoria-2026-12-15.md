@@ -296,3 +296,46 @@ Pedido do usuário (1 item): um **sino no topo do painel** que **pulsa quando ch
 ##### Pendência desta fatia
 
 - **Publicar no GitHub Pages**: segue não autorizado pelo usuário.
+
+### Lote 7 (15/12, 23:07) — crédito Miolix Studio no rodapé + publicação no GitHub Pages
+
+Pedido do usuário (1 item): no **final da página, na parte inferior**, colocar o **ícone que está em `D:\agencia miolix studio\Nova pasta`** e abaixo escrever **"produzido por Miolix Studio"**, transformando o bloco em **link para `https://josue2016-del.github.io/miolix-studio/`**. Tamanho legível, mas discreto. Depois, **fazer hospedagem no GitHub** e enviar os links da frente de loja e do painel admin.
+
+##### O que mudou
+
+- `assets/img/miolix-studio.png` (**novo**): cópia literal de `D:\agencia miolix studio\Nova pasta\download.png` (480×160, 70.465 bytes, fundo transparente) — SHA-256 idêntico ao original.
+- `index.html`: novo bloco `.miolix-credit` dentro do `<footer class="site-footer">`, depois de `.footer-inner` — um `<a>` com `target="_blank"` e `rel="noopener"`, `aria-label="Produzido por Miolix Studio"`, contendo o `<img>` (`width="120" height="40"`, `loading="lazy"`) dentro de um chip escuro e o texto com `data-i18n="footerCredit"`.
+- `assets/styles.css`: `.miolix-credit` (coluna, centralizado, `margin-top: 28px` + `padding-top: 20px` + borda superior fina), `.miolix-credit-mark` (chip preto `#0B0B0B`, cantos 10px, logo com 40px de altura, transição de opacidade no hover), `.miolix-credit-text` (0,75rem / 12px, cor `--muted`), hover discreto no texto. Sem movimento extra — não há animação nova, então `prefers-reduced-motion` segue intacto.
+- `assets/store.js`: chave `footerCredit` nos dois idiomas — pt-BR `produzido por Miolix Studio`, en-IE `made by Miolix Studio`.
+- `.gitignore` (**novo**): exclui `_backups/`, `.DS_Store` e `Thumbs.db` do repositório.
+
+##### Verificação no navegador (Chrome headless/CDP)
+
+- ** crédito: 4/4** — bloco presente no rodapé; `href` exatamente `https://josue2016-del.github.io/miolix-studio/`, `target="_blank"`, texto dentro do link; imagem `assets/img/miolix-studio.png` **carregada** (480×160, `naturalWidth > 0`); chip com **144×52 px** no desktop e no mobile; texto com **12px** na cor cinza `--muted`.
+- **i18n pelo caminho real** (clique na bandeira `#langSwitch`): pt-BR → "produzido por Miolix Studio"; en-IE → "made by Miolix Studio" com `<html lang="en-IE">`.
+- **Sem regressão**: fontes **17/17**, vitrine **25/25**, PDV **30/30**, lote 2 **22/22**, lote 4 **43/43**, lote 5 **22/22**, sino **18/18** (total **177/177**), smoke (:8000) **4/4 páginas sem falha** (o único log de erro continua sendo o `/favicon.ico` pré-existente de `sucesso.html`).
+- `node --check` em `store.js` = OK; CSS com **801/801** chaves; FFFD = 0 em `index.html`, `store.js` e `styles.css`. Screenshots conferidos e aprovados (`footer-desktop.png`, `footer-mobile.png`): chip escuro com o logo colorido legível e a legenda pequena abaixo, sem competir com o conteúdo da loja.
+- Antes de publicar: varredura por caminhos absolutos (`src`/`href` começando com `/`) e por padrões de segredo (API key, token, bearer) — **nenhum resultado**.
+
+##### Backups
+
+- `_backups\index_2026-12-15_23-07.bak.html`, `store_2026-12-15_23-07.bak.js`, `styles_2026-12-15_23-07.bak.css` (cópia imediata antes das edições).
+
+##### Espelhamento C: → D:\
+
+- Sincronizados `index.html`, `assets/store.js`, `assets/styles.css`, o novo `assets/img/miolix-studio.png` e este relatório em `D:\modelos mercado irlnda\trabalho` (backup em `_backups/` antes). Conferência por SHA-256.
+
+##### Publicação no GitHub (verificado)
+
+- Repositório **`josue2016-del/sabor-brasil-modelo`** — público, branch `main`, commit `dca20b9` (SHA remoto = local). `.gitignore` exclui `_backups/`.
+- **GitHub Pages ativo** (`build_type: legacy`, fonte `main:/`), status final **`built`**, HTTPS forçado.
+- **Links pedidos pelo usuário:**
+  - **Frente de loja:** https://josue2016-del.github.io/sabor-brasil-modelo/
+  - **Painel do admin:** https://josue2016-del.github.io/sabor-brasil-modelo/admin.html
+- Conferência HTTP: `index.html` **200** (18.257 bytes), `admin.html` **200** (47.083 bytes), `assets/img/miolix-studio.png` **200** (70.465 bytes, `image/png`), `assets/store.js` **200** (47.528 bytes).
+- Conferência no navegador **já no domínio publicado**: loja com o crédito no rodapé (`href` correto, imagem 480×160 carregada, texto pt-BR) e painel com o sino e ícone SVG injetado; **0 erros de console** nas duas páginas. Não há paths absolutos, então o subdiretório do Pages funciona sem ajustes.
+- Observação: o `sucesso.html` ainda registra o 404 pré-existente de `/favicon.ico` (já existia antes deste lote e não foi alterado).
+
+##### Pendência desta fatia
+
+- Nenhuma. Publicação concluída e links entregues.
