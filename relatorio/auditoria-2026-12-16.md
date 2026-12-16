@@ -64,7 +64,7 @@ Pedido do usuário: ler as docs do **Google Place Autocomplete Data** e **Addres
 ### Verificação no navegador (Chrome headless/CDP, consulta real ao Nominatim)
 
 - **Suíte `address-test.cjs`: 12/12** — botão presente com rótulo pt-BR; resultados e atribuição ocultos no início; endereço curto recusado com dica; consulta real a "Grafton Street, Dublin" retornou **3 resultados**; atribuição OpenStreetMap visível; dica de escolha e botão reabilitado; selecionar um resultado preencheu endereço (`Grafton Street, Dublin, D02 F798`) e Eircode (`D02 F798`); resultados/atribuição fecham após a escolha; **limite de 1 requisição/segundo** aplicado; i18n EN ("Look up address"); **0 erros de console**.
-- CORS confirmado (`Access-Control-Allow-Origin: *`) e endpoint HTTP 200. Print `address-desktop.png` conferido: botão, três opções e atribuição legíveis dentro do drawer.
+- CORS confirmado (`Access-Control-Allow-Origin: *`) e endpoint HTTP 200. Print `address-desktop.png` conferido: botão, três opções e atribuição legíveis dentro do drawer. A mesma suíte de 12 checks também passou **12/12 contra o domínio publicado** (`https://josue2016-del.github.io/sabor-brasil-modelo/`, com cache desabilitado no CDP) depois que o Pages terminou em `built` — ou seja, a consulta ao Nominatim funciona também do GitHub Pages.
 - **Sem regressão** (estado `sbm_*` limpo entre suítes via `clear-state.cjs`): fontes 17/17, vitrine 25/25, PDV 30/30, lote 2 22/22, lote 4 43/43, lote 5 22/22, sino 18/18, lote 8 29/29 — **206/206** — e smoke 4/4 (só o `/favicon.ico` pré-existente em `sucesso.html`).
 - `node --check` 2/2; CSS 825/825 chaves; FFFD=0 nos 4 arquivos alterados.
 
