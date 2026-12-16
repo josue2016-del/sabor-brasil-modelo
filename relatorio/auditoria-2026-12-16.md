@@ -37,7 +37,7 @@ Pedido do usuário (3 itens): **(1)** botão de compartilhamento nos produtos da
 
 ### Publicação
 
-- Os arquivos desta fatia foram enviados ao repo `josue2016-del/sabor-brasil-modelo` (`main`); o GitHub Pages republica automaticamente. Links conferidos novamente após o deploy.
+- Os arquivos desta fatia foram enviados ao repo `josue2016-del/sabor-brasil-modelo` (`main`, commit `6953eac` com SHA remoto = local); o GitHub Pages terminou em `built` e republica automaticamente. A **mesma suíte de 29 checks foi rodada contra o domínio publicado** (com cache do navegador desabilitado, para não servir o `app.js` antigo): **29/29**, incluindo share, JSON-LD, link direto `?produto=`, rodapé e sitemap/robots no ar.
 
 ### Pendência desta fatia
 
